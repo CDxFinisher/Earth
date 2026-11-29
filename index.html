@@ -160,10 +160,8 @@ const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();m
 const sr=AC.sampleRate,bb=AC.createBuffer(1,sr*2,sr),d=bb.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}
 nbuf=AC.createBuffer(1,sr*2,sr);const w=nbuf.getChannelData(0);for(let i=0;i<w.length;i++)w[i]=Math.random()*2-1;
 const ns=AC.createBufferSource();ns.buffer=bb;ns.loop=true;noiseF=AC.createBiquadFilter();noiseF.type='lowpass';noiseF.frequency.value=200;noiseG=AC.createGain();noiseG.gain.value=0;ns.connect(noiseF);noiseF.connect(noiseG);noiseG.connect(master);ns.start();
-padG=AC.createGain();padG.gain.value=0;const pf=AC.createBiquadFilter();pf.type='lowpass';pf.frequency.value=900;padG.connect(pf);pf.connect(master);
-[1,1.5,2,2.5].forEach(m=>{const o=AC.createOscillator();o.type='sine';o.frequency.value=110*m;const g=AC.createGain();g.gain.value=.25;o.connect(g);g.connect(padG);o.start();padOsc.push(o)});audioUpd(state(u).p,state(u).i)}
-function audioUpd(p,i){if(!AC)return;const t=AC.currentTime,lav=p[0];noiseG.gain.setTargetAtTime(.04+.4*lav*lav+.08*p[4],t,.5);noiseF.frequency.setTargetAtTime(140+500*(1-lav)+300*p[4],t,.6);
-const ch=CH[Math.min(i,CH.length-1)];padOsc.forEach((o,j)=>o.frequency.setTargetAtTime(ch[0]*2*ch[1][j],t,1.2));padG.gain.setTargetAtTime(.09*(1-.7*lav),t,.8)}
+audioUpd(state(u).p,state(u).i)}
+function audioUpd(p,i){if(!AC)return;const t=AC.currentTime,lav=p[0];noiseG.gain.setTargetAtTime(.03+.35*lav*lav,t,.8);noiseF.frequency.setTargetAtTime(70+260*lav,t,.8)}
 function sfx(k){if(!AC||muted)return;const t=AC.currentTime,b=AC.createBufferSource();b.buffer=nbuf;const f=AC.createBiquadFilter(),g=AC.createGain();
 if(k=='boom'){const o=AC.createOscillator(),og=AC.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(28,t+1.6);og.gain.setValueAtTime(.9,t);og.gain.exponentialRampToValueAtTime(.001,t+2);o.connect(og);og.connect(master);o.start(t);o.stop(t+2.1);
 f.type='lowpass';f.frequency.setValueAtTime(1800,t);f.frequency.exponentialRampToValueAtTime(80,t+1.8);g.gain.setValueAtTime(.8,t);g.gain.exponentialRampToValueAtTime(.001,t+2)}
